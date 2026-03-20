@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.local
+.serverless/
+lambda-package.zip
+*.js.map
