@@ -27,13 +27,13 @@ export const validate = (validations: ValidationChain[]) => {
 // ─── Validators reutilizables ───
 
 export const registerValidation = validate([
-  body('email').isEmail().withMessage('Email inválido').normalizeEmail(),
+  body('email').isEmail().withMessage('Email inválido').normalizeEmail({ gmail_remove_dots: false }),
   body('password').isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres'),
   body('name').trim().isLength({ min: 2, max: 100 }).withMessage('El nombre debe tener entre 2 y 100 caracteres'),
 ]);
 
 export const loginValidation = validate([
-  body('email').isEmail().withMessage('Email inválido').normalizeEmail(),
+  body('email').isEmail().withMessage('Email inválido').normalizeEmail({ gmail_remove_dots: false }),
   body('password').notEmpty().withMessage('La contraseña es requerida'),
 ]);
 
@@ -63,4 +63,10 @@ export const createGalleryValidation = validate([
 export const changePasswordValidation = validate([
   body('currentPassword').notEmpty().withMessage('Contraseña actual es requerida'),
   body('newPassword').isLength({ min: 6 }).withMessage('La nueva contraseña debe tener al menos 6 caracteres'),
+]);
+
+export const socialLoginValidation = validate([
+  body('provider').isIn(['google', 'instagram']).withMessage('Proveedor debe ser "google" o "instagram"'),
+  body('token').notEmpty().withMessage('Token es requerido'),
+  body('redirectUri').optional().isURL().withMessage('redirectUri debe ser una URL valida'),
 ]);

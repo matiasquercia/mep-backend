@@ -16,14 +16,19 @@ export type UserRole = 'user' | 'admin';
 
 // ─── Database Rows ───
 
+export type AuthProvider = 'local' | 'google' | 'instagram';
+
 export interface UserRow {
   id: string;
   email: string;
-  password_hash: string;
+  password_hash: string | null;
   name: string;
   role: UserRole;
   avatar_url: string | null;
   is_active: boolean;
+  is_verified: boolean;
+  auth_provider: AuthProvider;
+  provider_id: string | null;
   created_at: string;
   updated_at: string;
   last_login: string | null;
@@ -100,6 +105,12 @@ export interface RegisterDto {
 export interface LoginDto {
   email: string;
   password: string;
+}
+
+export interface SocialLoginDto {
+  provider: 'google' | 'instagram';
+  token: string; // Google: ID token, Instagram: authorization code
+  redirectUri?: string; // Required for Instagram code exchange
 }
 
 export interface CreateDesignDto {

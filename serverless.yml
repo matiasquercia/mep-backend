@@ -27,7 +27,14 @@ provider:
     S3_BUCKET_GALLERY: ${env:S3_BUCKET_GALLERY}
     MAX_DESIGNS_PER_USER: ${env:MAX_DESIGNS_PER_USER}
     CORS_ORIGIN: ${env:CORS_ORIGIN}
-    SES_FROM_EMAIL: ${env:SES_FROM_EMAIL}
+    SMTP_HOST: ${env:SMTP_HOST}
+    SMTP_PORT: ${env:SMTP_PORT}
+    SMTP_USER: ${env:SMTP_USER}
+    SMTP_PASS: ${env:SMTP_PASS}
+    SMTP_FROM: ${env:SMTP_FROM}
+    GOOGLE_CLIENT_ID: ${env:GOOGLE_CLIENT_ID, ''}
+    INSTAGRAM_APP_ID: ${env:INSTAGRAM_APP_ID, ''}
+    INSTAGRAM_APP_SECRET: ${env:INSTAGRAM_APP_SECRET, ''}
 
   iam:
     role:
@@ -40,11 +47,6 @@ provider:
           Resource:
             - arn:aws:s3:::${env:S3_BUCKET_NAME}/*
             - arn:aws:s3:::${env:S3_BUCKET_GALLERY}/*
-        - Effect: Allow
-          Action:
-            - ses:SendEmail
-            - ses:SendRawEmail
-          Resource: '*'
 
 functions:
   api:
@@ -54,20 +56,18 @@ functions:
           path: /api/{proxy+}
           method: ANY
           cors:
-            origin: ${env:CORS_ORIGIN, '*'}
+            origin: '*'
             headers:
               - Content-Type
               - Authorization
-            allowCredentials: true
       - http:
           path: /api
           method: ANY
           cors:
-            origin: ${env:CORS_ORIGIN, '*'}
+            origin: '*'
             headers:
               - Content-Type
               - Authorization
-            allowCredentials: true
 
 package:
   individually: true

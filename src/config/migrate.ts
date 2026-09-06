@@ -99,6 +99,10 @@ const alterations = [
   `ALTER TABLE users ADD COLUMN is_verified BOOLEAN NOT NULL DEFAULT FALSE`,
   `ALTER TABLE users ADD COLUMN verification_code VARCHAR(6) NULL`,
   `ALTER TABLE users ADD COLUMN verification_expires_at TIMESTAMP NULL`,
+  // Social login columns
+  `ALTER TABLE users ADD COLUMN auth_provider VARCHAR(20) NOT NULL DEFAULT 'local'`,
+  `ALTER TABLE users ADD COLUMN provider_id VARCHAR(255) NULL`,
+  `ALTER TABLE users MODIFY COLUMN password_hash VARCHAR(255) NULL`,
 ];
 
 async function runMigrations() {

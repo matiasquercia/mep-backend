@@ -13,11 +13,12 @@ dotenv.config();
 
 const app = express();
 
-// ─── Middleware global ───
-const allowedOrigins = (process.env.CORS_ORIGIN || '*').split(',').map(o => o.trim());
+// Confiar en proxy (API Gateway / Lambda)
+app.set('trust proxy', 1);
 
+// ─── Middleware global ───
 app.use(cors({
-  origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+  origin: true, // Reflect request origin (allows all origins with credentials)
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,

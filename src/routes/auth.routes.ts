@@ -5,6 +5,7 @@ import {
   registerValidation,
   loginValidation,
   changePasswordValidation,
+  socialLoginValidation,
 } from '../middleware/validate';
 import * as authService from '../services/auth.service';
 import { logActivity } from '../services/activity.service';
@@ -59,6 +60,27 @@ router.post('/resend-code', async (req: Request, res: Response, next: NextFuncti
     }
 
     const result = await authService.resendVerificationCode(email);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ─── POST /auth/social ───
+router.post('/social', ...socialLoginValidation, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { provider, token, redirectUri } = req.body;
+    const result = await authService.socialLogin({ provider, token, redirectUri });
+
+    logActivity({
+      userId: result.user.id,
+      action: 'user.social_login',
+      entityType: 'user',
+      entityId: result.user.id,
+      details: { provider },
+      ipAddress: req.ip,
+    });
+
     res.json(result);
   } catch (error) {
     next(error);

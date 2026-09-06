@@ -7,6 +7,7 @@ export type ActivityAction =
   | 'user.logout'
   | 'user.password_change'
   | 'user.profile_update'
+  | 'user.social_login'
   | 'design.create'
   | 'design.update'
   | 'design.delete'

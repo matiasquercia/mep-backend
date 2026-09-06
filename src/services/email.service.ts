@@ -1,22 +1,28 @@
-import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
+import nodemailer from 'nodemailer';
 
-const ses = new SESClient({ region: process.env.AWS_S3_REGION || 'us-east-1' });
-const FROM_EMAIL = process.env.SES_FROM_EMAIL || 'noreply@mepegresados.com.ar';
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST || 'mail.mepegresados.com.ar',
+  port: Number(process.env.SMTP_PORT) || 465,
+  secure: true, // SSL
+  auth: {
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+  },
+  tls: { rejectUnauthorized: false }, // Ferozo usa cert de *.ferozo.com
+});
+
+const FROM = process.env.SMTP_FROM || 'MEP Design <noreply@mepegresados.com.ar>';
 
 export function generateVerificationCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
 export async function sendVerificationEmail(to: string, code: string, name: string): Promise<void> {
-  const params = {
-    Source: `MEP Design <${FROM_EMAIL}>`,
-    Destination: { ToAddresses: [to] },
-    Message: {
-      Subject: { Data: `Tu codigo de verificacion: ${code}`, Charset: 'UTF-8' },
-      Body: {
-        Html: {
-          Charset: 'UTF-8',
-          Data: `
+  await transporter.sendMail({
+    from: FROM,
+    to,
+    subject: `Tu codigo de verificacion: ${code}`,
+    html: `
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
@@ -39,10 +45,5 @@ export async function sendVerificationEmail(to: string, code: string, name: stri
   </div>
 </body>
 </html>`,
-        },
-      },
-    },
-  };
-
-  await ses.send(new SendEmailCommand(params));
+  });
 }

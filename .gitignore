@@ -5,3 +5,6 @@ dist/
 .serverless/
 lambda-package.zip
 *.js.map
+
+# Config local de Claude Code (rutas y credenciales de la máquina)
+.claude/
